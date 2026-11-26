@@ -31,36 +31,42 @@ export class Locacoes implements OnInit {
   carregando = false
   processando = false
   item = this.vazio()
-  constructor (public dados: LocadoraService) {}
-  ngOnInit () { this.carregar() }
-  carregar () {
+  constructor(public dados: LocadoraService) { }
+  ngOnInit() { this.carregar() }
+  carregar() {
     this.carregando = true
     this.erroLista = ''
-    forkJoin({ locacoes: this.api.listar(), clientes: this.clientesApi.listar(), itens: this.itensApi.listar(),
-      titulos: this.titulosApi.listar(), classes: this.classesApi.listar() })
+    forkJoin({
+      locacoes: this.api.listar(), clientes: this.clientesApi.listar(), itens: this.itensApi.listar(),
+      titulos: this.titulosApi.listar(), classes: this.classesApi.listar()
+    })
       .pipe(finalize(() => this.carregando = false)).subscribe({
         next: x => {
           this.dados.locacoes.set(x.locacoes)
           this.dados.clientes.set(x.clientes)
-          this.dados.itens.set(x.itens.map(i => ({ id: i.serial, serie: i.numeroSerie, titulo: i.titulo,
-            aquisicao: i.dataAquisicao, tipo: i.tipoItem, status: i.status })))
+          this.dados.itens.set(x.itens.map(i => ({
+            id: i.serial, serie: i.numeroSerie, titulo: i.titulo,
+            aquisicao: i.dataAquisicao, tipo: i.tipoItem, status: i.status
+          })))
           this.dados.titulos.set(x.titulos.map(t => ({ ...t, itens: 0, disponiveis: 0 })))
           this.dados.classes.set(x.classes)
         },
         error: () => this.erroLista = 'Não foi possível carregar os dados. Verifique se o backend está em execução.'
       })
   }
-  vazio (): Locacao {
-    return { id: 0, clienteId: 0, itemId: 0, item: '', serie: '', cliente: '',
+  vazio(): Locacao {
+    return {
+      id: 0, clienteId: 0, itemId: 0, item: '', serie: '', cliente: '',
       data: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()),
-      prevista: '', valor: 0, multa: 0, paga: false, status: 'Em aberto', diasAtraso: 0, total: 0 }
+      prevista: '', valor: 0, multa: 0, paga: false, status: 'Em aberto', diasAtraso: 0, total: 0
+    }
   }
-  get pagamentoRegistrado () { return !!this.dados.locacoes().find(x => x.id === this.item.id)?.paga }
-  get lista () {
+  get pagamentoRegistrado() { return !!this.dados.locacoes().find(x => x.id === this.item.id)?.paga }
+  get lista() {
     return this.dados.locacoes().filter(x => (x.cliente + x.item + x.serie).toLowerCase().includes(this.busca.toLowerCase()))
   }
-  novo () { this.item = this.vazio(); this.modal = true; this.erro = ''; this.carregar() }
-  disponibilidade (id: number) {
+  novo() { this.item = this.vazio(); this.modal = true; this.erro = ''; this.carregar() }
+  disponibilidade(id: number) {
     const item = this.dados.itens().find(x => x.id === id)
     if (item?.status === 'Disponível') return ''
     const locacao = this.dados.locacoes().find(x => x.itemId === id && x.status !== 'Devolvida')
@@ -68,7 +74,7 @@ export class Locacoes implements OnInit {
     const prevista = locacao.prevista.split('-').reverse().join('/')
     return locacao.status === 'Atrasada' ? ` — Devolução em atraso (prevista: ${prevista})` : ` — Disponibilidade prevista: ${prevista}`
   }
-  selecionarItem (id: number) {
+  selecionarItem(id: number) {
     this.item.itemId = id
     const it = this.dados.itens().find(x => x.id === id)
     this.item.serie = it?.serie || ''
@@ -83,7 +89,7 @@ export class Locacoes implements OnInit {
     this.item.prevista = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     this.erro = ''
   }
-  salvar () {
+  salvar() {
     if (this.processando || this.carregando) return
     if (!this.item.clienteId || !this.item.itemId || !this.item.prevista || this.item.valor <= 0) {
       this.erro = 'Selecione cliente e item e informe valor e prazo válidos.'; return
@@ -98,9 +104,9 @@ export class Locacoes implements OnInit {
       error: e => this.erro = e.error?.message || 'Não foi possível salvar a locação. Confira a conexão e os dados.'
     })
   }
-  editar (x: Locacao) { this.item = { ...x }; this.modal = true; this.erro = ''; this.carregar() }
-  fechar () { if (!this.processando) this.modal = false }
-  cancelar (x: Locacao) {
+  editar(x: Locacao) { this.item = { ...x }; this.modal = true; this.erro = ''; this.carregar() }
+  fechar() { if (!this.processando) this.modal = false }
+  cancelar(x: Locacao) {
     if (this.processando || !confirm('Cancelar esta locação e liberar o item?')) return
     this.processando = true
     this.erroLista = ''

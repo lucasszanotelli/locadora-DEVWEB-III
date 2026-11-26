@@ -1,0 +1,106 @@
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px clamp(16px, 5vw, 64px);
+  background: #12351f;
+}
+
+.marca,
+.acesso {
+  color: white;
+  text-decoration: none;
+}
+
+.marca {
+  font: 700 22px Georgia, serif;
+}
+
+.acesso {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #21633a;
+  font-weight: 600;
+}
+
+.acesso:hover {
+  background: #2b7546;
+}
+
+.consulta {
+  max-width: 700px;
+  margin: clamp(56px, 15vh, 160px) auto 48px;
+  padding: 0 18px;
+}
+
+.busca {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.busca select,
+.busca input,
+.busca button {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border: 1px solid #9cb3a2;
+  border-radius: 12px;
+  background: white;
+  color: #12351f;
+  font: inherit;
+}
+
+.busca select {
+  padding-inline: 8px;
+  font-size: .875rem;
+}
+
+.busca button {
+  padding-inline: 12px;
+  border-color: #21633a;
+  background: #21633a;
+  color: white;
+  cursor: pointer;
+}
+
+.busca button:hover {
+  background: #2b7546;
+}
+
+.busca :is(select, input, button):focus-visible {
+  outline: 2px solid #21633a;
+  outline-offset: 2px;
+}
+
+.resultados {
+  margin-top: 16px;
+  overflow-x: auto;
+  border: 1px solid #dbe6dd;
+  border-radius: 10px;
+  background: white;
+}
+
+.resultados table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+}
+
+.resultados th,
+.resultados td {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.resultados thead {
+  background: #edf5ef;
+  color: #12351f;
+}
+
+.resultados tbody tr {
+  border-top: 1px solid #dbe6dd;
+}

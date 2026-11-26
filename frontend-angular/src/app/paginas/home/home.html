@@ -1,0 +1,50 @@
+<header class="home-header">
+  <a class="marca" routerLink="/">Locadora</a>
+  <a class="acesso" routerLink="/inicio">Acessar sistema</a>
+</header>
+
+<main class="consulta">
+  <form class="busca" (ngSubmit)="pesquisar()">
+    <select name="filtro" [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" aria-label="Pesquisar por">
+      <option value="titulo">Título</option>
+      <option value="categoria">Categoria</option>
+      <option value="ator">Ator</option>
+    </select>
+    <input type="search" name="busca" [ngModel]="busca()" (ngModelChange)="busca.set($event)"
+      aria-label="Termo de pesquisa" placeholder="Digite para pesquisar">
+    <button type="submit">Pesquisar</button>
+  </form>
+
+  <div aria-live="polite">
+    @if (estado() === 'carregando') {
+      <p>Carregando catálogo…</p>
+    } @else if (estado() === 'erro') {
+      <p>Não foi possível carregar o catálogo. Recarregue a página para tentar novamente.</p>
+    } @else if (resultados().length) {
+      <div class="resultados">
+        <table aria-label="Títulos do catálogo">
+          <thead>
+            <tr>
+              <th scope="col">Título</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Ano</th>
+              <th scope="col">Atores</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (titulo of resultados(); track titulo.id) {
+              <tr>
+                <th scope="row">{{ titulo.nome }}</th>
+                <td>{{ titulo.categoria }}</td>
+                <td>{{ titulo.ano }}</td>
+                <td>{{ titulo.atores.join(', ') || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p>Nenhum título encontrado.</p>
+    }
+  </div>
+</main>

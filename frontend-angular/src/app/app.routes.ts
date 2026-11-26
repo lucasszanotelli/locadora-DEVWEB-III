@@ -10,17 +10,26 @@ import { Locacoes } from './paginas/locacoes/locacoes';
 import { Devolucoes } from './paginas/devolucoes/devolucoes';
 import { Catalogo } from './paginas/catalogo/catalogo';
 
+import { Home } from './paginas/home/home';
+import { Gestao } from './gestao';
+
 export const routes: Routes = [
-  {path:'',pathMatch:'full',redirectTo:'inicio'},
-  {path:'inicio',component:Inicio},
-  {path:'titulos',component:Titulos},
-  {path:'itens',component:Itens},
-  {path:'atores',component:Atores},
-  {path:'diretores',component:Diretores},
-  {path:'classes',component:Classes},
-  {path:'clientes',component:Clientes},
-  {path:'locacoes',component:Locacoes},
-  {path:'devolucoes',component:Devolucoes},
-  {path:'catalogo',component:Catalogo},
-  {path:'**',redirectTo:'inicio'},
+  { path: '', pathMatch: 'full', component: Home },
+  {
+    path: '',
+    component: Gestao,
+    children: [
+      {path:'inicio',component:Inicio},
+      {path:'titulos',component:Titulos},
+      {path:'itens',component:Itens},
+      {path:'atores',component:Atores},
+      {path:'diretores',component:Diretores},
+      {path:'classes',component:Classes},
+      {path:'clientes',component:Clientes},
+      {path:'locacoes',component:Locacoes},
+      {path:'devolucoes',component:Devolucoes},
+      {path:'catalogo',component:Catalogo},
+    ],
+  },
+  { path: '**', redirectTo: '' },
 ];
