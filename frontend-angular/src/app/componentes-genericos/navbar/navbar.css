@@ -135,6 +135,28 @@ nav i {
     margin-top: 3px;
 }
 
+.employee button {
+    padding: 7px 10px;
+    border: 1px solid #75947c;
+    border-radius: 6px;
+    background: transparent;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.employee button:hover {
+    background: #1b4a2b;
+}
+
+.employee button:disabled {
+    cursor: wait;
+}
+
+.logout-error {
+    margin-top: 8px;
+}
+
 .mobile-menu {
     display: none;
     position: fixed;

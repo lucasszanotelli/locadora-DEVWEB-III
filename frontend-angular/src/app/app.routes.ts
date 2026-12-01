@@ -11,13 +11,17 @@ import { Devolucoes } from './paginas/devolucoes/devolucoes';
 import { Catalogo } from './paginas/catalogo/catalogo';
 
 import { Home } from './paginas/home/home';
+import { Login } from './paginas/login/login';
 import { Gestao } from './gestao';
+import { exigirAutenticacao } from './autenticacao.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Home },
+  { path: 'login', component: Login },
   {
     path: '',
     component: Gestao,
+    canActivateChild: [exigirAutenticacao],
     children: [
       {path:'inicio',component:Inicio},
       {path:'titulos',component:Titulos},

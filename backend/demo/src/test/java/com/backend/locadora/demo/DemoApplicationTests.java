@@ -1,6 +1,7 @@
 package com.backend.locadora.demo;
 
 import com.backend.DemoApplication;
+import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -19,13 +20,37 @@ import static org.junit.jupiter.api.Assertions.*;
     properties = "spring.datasource.url=jdbc:sqlite::memory:")
 class DemoApplicationTests {
     @LocalServerPort int port;
-    private final HttpClient client = HttpClient.newHttpClient();
+    private final HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
 
     private HttpResponse<String> request(String method, String path, String body) throws Exception {
         return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
             .header("Content-Type", "application/json")
             .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body))
             .build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private void entrar() throws Exception {
+        assertEquals(200, request("POST", "/autenticacao/login", "{\"login\":\"admin\",\"senha\":\"admin\"}").statusCode());
+    }
+
+    @Test
+    void autenticaAcessoAdministrativoEEncerraSessao() throws Exception {
+        assertEquals(200, request("GET", "/titulos", null).statusCode());
+        assertEquals(401, request("GET", "/clientes", null).statusCode());
+        assertEquals(401, request("POST", "/titulos", "{}").statusCode());
+        assertEquals(401, request("POST", "/autenticacao/login", "{\"login\":\"admin\",\"senha\":\"errada\"}").statusCode());
+        assertEquals(401, request("GET", "/autenticacao/sessao", null).statusCode());
+
+        entrar();
+        var sessao = request("GET", "/autenticacao/sessao", null);
+        assertEquals(200, sessao.statusCode());
+        assertEquals("admin", new tools.jackson.databind.ObjectMapper().readTree(sessao.body()).path("login").asText());
+        assertEquals(200, request("GET", "/clientes", null).statusCode());
+
+        assertEquals(204, request("POST", "/autenticacao/logout", null).statusCode());
+        assertEquals(401, request("GET", "/autenticacao/sessao", null).statusCode());
+        assertEquals(401, request("GET", "/clientes", null).statusCode());
+        assertEquals(200, request("GET", "/titulos", null).statusCode());
     }
 
     @Test
@@ -49,6 +74,7 @@ class DemoApplicationTests {
 
     @Test
     void validaCamposDoAtorNaInsercaoEEdicao() throws Exception {
+        entrar();
         String valido = "{\"nome\":\"Ator validacao\",\"nacionalidade\":\" Brasil \",\"dataNascimento\":\"2000-02-29\"}";
         var criado = request("POST", "/atores", valido);
         assertEquals(201, criado.statusCode());
@@ -104,6 +130,7 @@ class DemoApplicationTests {
 
     @Test
     void crudDeClasseComVinculos() throws Exception {
+        entrar();
         var criado = request("POST", "/classes", "{\"id\":999,\"nome\":\" Lancamento \",\"valor\":12.50,\"prazo\":2}");
         assertEquals(201, criado.statusCode());
         String local = criado.headers().firstValue("Location").orElseThrow();
@@ -136,6 +163,7 @@ class DemoApplicationTests {
 
     @Test
     void crudDeAtor() throws Exception {
+        entrar();
         var criado = request("POST", "/atores", "{\"id\":999,\"nome\":\" Ator teste \",\"nacionalidade\":\"Brasil\",\"dataNascimento\":\"1990-01-15\"}");
         assertEquals(201, criado.statusCode());
         String local = criado.headers().firstValue("Location").orElseThrow();

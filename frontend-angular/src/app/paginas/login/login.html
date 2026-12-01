@@ -1,0 +1,24 @@
+<main class="acesso">
+  <section class="card" aria-labelledby="titulo-login">
+    <h1 id="titulo-login">Acessar sistema</h1>
+    <form (ngSubmit)="entrar()" #formulario="ngForm">
+      <label for="login">Login</label>
+      <input id="login" name="login" autocomplete="username" [(ngModel)]="login" required>
+
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password"
+        [(ngModel)]="senha" required>
+
+      @if (erro()) {
+        <p class="error" role="alert">{{ erro() }}</p>
+      }
+
+      <div class="acoes">
+        <a routerLink="/">Voltar ao catálogo</a>
+        <app-botao htmlType="submit" [desabilitado]="formulario.invalid || entrando()">
+          {{ entrando() ? 'Entrando…' : 'Entrar' }}
+        </app-botao>
+      </div>
+    </form>
+  </section>
+</main>

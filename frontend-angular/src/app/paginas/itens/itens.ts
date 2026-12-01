@@ -1,6 +1,7 @@
 ﻿import { Component, OnInit, inject } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { DatePipe } from '@angular/common'
+import { HttpErrorResponse } from '@angular/common/http'
 import { finalize } from 'rxjs'
 import { CabecalhoPagina } from '../../componentes-genericos/cabecalho-pagina/cabecalho-pagina'
 import { Botao } from '../../componentes-genericos/botao/botao'
@@ -112,9 +113,10 @@ export class Itens implements OnInit {
         this.dados.itens.set([...atual, salvo])
         this.modal = false
       },
-      error: () =>
-        (this.erro =
-          'Não foi possível salvar o item. Selecione um título do banco e confira os dados.')
+      error: (erro: HttpErrorResponse) =>
+        (this.erro = erro.status === 409
+          ? 'Este item possui uma locação em aberto. Registre a devolução antes de alterar a série, o título ou o status.'
+          : 'Não foi possível salvar o item. Selecione um título do banco e confira os dados.')
     })
   }
   excluir (x: Item) {

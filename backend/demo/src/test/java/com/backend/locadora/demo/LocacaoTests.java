@@ -4,6 +4,7 @@ import com.backend.DemoApplication;
 import com.backend.model.domain.*;
 import com.backend.model.repository.*;
 import java.math.BigDecimal;
+import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.*;
 import java.time.LocalDate;
@@ -27,13 +28,14 @@ class LocacaoTests {
     @Autowired RepoTitulo titulos;
     @Autowired RepoClasse classes;
     @Autowired RepoLocacao locacoes;
-    private final HttpClient http = HttpClient.newHttpClient();
+    private final HttpClient http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
     private final ObjectMapper mapper = new ObjectMapper();
     private Cliente cliente;
     private Item item;
     private LocalDate hoje() { return LocalDate.now(ZoneId.of("America/Sao_Paulo")); }
 
-    @BeforeEach void preparar() {
+    @BeforeEach void preparar() throws Exception {
+        assertEquals(200, request("POST", "/autenticacao/login", "{\"login\":\"admin\",\"senha\":\"admin\"}").statusCode());
         String nome = UUID.randomUUID().toString();
         Classe classe = new Classe(); classe.setNome(nome); classe.setPrazo(3); classe.setValor(new BigDecimal("12.50")); classes.save(classe);
         Titulo titulo = new Titulo(); titulo.setNome(nome); titulo.setClasse(nome); titulos.save(titulo);

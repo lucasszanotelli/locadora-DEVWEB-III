@@ -30,8 +30,17 @@
     <a href="http://localhost:8080/swagger-ui.html" target="_blank" rel="noopener noreferrer"
       aria-label="Swagger (abre em nova aba)" (click)="menuOpen.set(false)"><i aria-hidden="true">↗</i> Swagger</a>
   </nav>
-  <div class="employee"><span>PU</span>
-    <div><strong>Perfil de Usuário</strong><small>Função</small></div><b>⋮</b>
-  </div>
+  @if (usuario(); as perfil) {
+    <div class="employee">
+      <span aria-hidden="true">{{ perfil.login.charAt(0).toUpperCase() }}</span>
+      <div><strong>{{ perfil.login }}</strong><small>Administrador</small></div>
+      <button type="button" (click)="sair()" [disabled]="saindo()">
+        {{ saindo() ? 'Saindo…' : 'Sair' }}
+      </button>
+    </div>
+    @if (erro()) {
+      <p class="error logout-error" role="alert">{{ erro() }}</p>
+    }
+  }
 </aside>
 @if (menuOpen()) { <button class="backdrop" (click)="menuOpen.set(false)" aria-label="Fechar menu"></button> }
