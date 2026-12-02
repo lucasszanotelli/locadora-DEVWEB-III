@@ -1,12 +1,14 @@
 package com.backend.excecoes;
 
 import java.time.Instant;
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.http.HttpStatus;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 import com.backend.model.service.ServCliente.RespostaClienteInvalida;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice(assignableTypes = com.backend.controller.ControladorCliente.class)
 public class TratadorExcecaoCliente {

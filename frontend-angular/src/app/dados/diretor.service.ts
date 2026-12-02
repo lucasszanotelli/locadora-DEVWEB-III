@@ -15,8 +15,16 @@ export class DiretorService {
   private http = inject(HttpClient);
   private url = '/api/diretores';
 
-  listar() { return this.http.get<Diretor[]>(this.url); }
-  inserir(diretor: DadosDiretor) { return this.http.post<Diretor>(this.url, diretor); }
-  atualizar(id: number, diretor: DadosDiretor) { return this.http.put<Diretor>(`${this.url}/${id}`, diretor); }
-  excluir(id: number) { return this.http.delete<void>(`${this.url}/${id}`); }
+  listar() { 
+    return this.http.get<Diretor[]>(this.url); 
+  }
+  inserir(diretor: DadosDiretor) { 
+    return this.http.post<Diretor>(this.url, diretor); 
+  }
+  atualizar(id: number, diretor: DadosDiretor) { 
+    return this.http.put<Diretor>(`${this.url}/${id}`, diretor); 
+  }
+  excluir(id: number) { 
+    return this.http.delete<void>(`${this.url}/${id}`); 
+  }
 }
